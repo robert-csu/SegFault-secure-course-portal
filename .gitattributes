@@ -1,0 +1,3 @@
+# Keeps UNIX line endings so they work in Linux container
+* text=auto eol=lf
+*.bat text eol=crlf
