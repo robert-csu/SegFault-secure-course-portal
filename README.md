@@ -8,6 +8,7 @@ A simple course portal with login, sessions, and role-based access. Students can
 
 You need Docker Desktop installed and running
 ```commandline
+docker compose down -v
 docker compose up --build
 ```
 Go to http://localhost:8000
@@ -24,14 +25,24 @@ python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
 python manage.py migrate
+python manage.py seed_users
 python manage.py runserver 8000
 ```
 
 Windows:
 ```commandline
 python -m venv venv
-venv\Scripts\Activate.ps1
+.\venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 python manage.py migrate
+python manage.py seed_users
 python manage.py runserver 8000
 ```
+In Command Prompt use `venv\Scripts\activate.bat`
+
+## Demo accounts
+| Username | Password        | Role    | Group |
+|----------|-----------------|---------|-------|
+| admin    | `adminpassword` | Teacher | Admin |
+| user1    | `password1`     | Student | User  |
+| user2    | `password2`     | Student | User  |
