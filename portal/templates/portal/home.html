@@ -7,6 +7,15 @@
 </head>
 <body>
   <h1>Course Portal</h1>
-  <p>Setup is working. Login and course pages are coming soon.</p>
+  {% if user.is_authenticated %}
+    <p>Welcome, {{ user.username }}!</p>
+    <form method="post" action="{% url 'logout' %}">
+      {% csrf_token %}
+      <button type="submit">Log Out</button>
+    </form>
+  {% else %}
+    <p>Setup is working. Login and course pages are coming soon.</p>
+    <a href="{% url 'login' %}">Log In</a>
+  {% endif %}
 </body>
 </html>
