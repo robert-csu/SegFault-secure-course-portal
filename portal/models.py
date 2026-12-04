@@ -24,3 +24,8 @@ class Submission(models.Model):
 
     def __str__(self):
         return f"{self.assignment.title} - {self.student.username}"
+
+class LoginAttempt(models.Model):
+    username = models.CharField(max_length=150, unique=True)
+    failed_count = models.PositiveIntegerField(default=0)
+    locked_until = models.DateTimeField(null=True, blank=True)
