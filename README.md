@@ -46,3 +46,18 @@ In Command Prompt use `venv\Scripts\activate.bat`
 | admin    | `adminpassword` | Teacher | Admin |
 | user1    | `password1`     | Student | User  |
 | user2    | `password2`     | Student | User  |
+
+## Running the tests
+With Docker (while the app is running):
+```commandline
+docker compose exec web python manage.py test portal
+```
+
+Without Docker (with the venv activated):
+```commandline
+python manage.py test portal
+```
+
+## Notes
+- `SESSION_COOKIE_SECURE` is off because the app runs on plain HTTP at localhost. Turning it on without HTTPS would stop login from working. It should be turned on if the app is ever served over HTTPS.
+- The database is SQLite, so lockout counting is safe from lost updates but not row-locked. If many login attempts are sent at the exact same moment, a few extra guesses can get through before the lock is saved. Once the lock is set, every later attempt is blocked for the full 15 minutes.
