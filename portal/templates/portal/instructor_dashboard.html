@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Instructor Dashboard</title>
+</head>
+<body>
+    <h1>Instructor Dashboard</h1>
+    <p>
+        <a href="{% url 'instructor_create_assignment' %}">
+            Create New Assignment
+        </a>
+    </p>
+
+    <h2>All Student Submissions</h2>
+
+    {% if submissions %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Assignment</th>
+                    <th>Submitted</th>
+                    <th>Grade</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for submission in submissions %}
+                    <tr>
+                        <td>{{ submission.student.username }}</td>
+                        <td>{{ submission.assignment.title }}</td>
+                        <td>{{ submission.submission_time }}</td>
+                        <td>
+                            {% if submission.grade != None %}
+                                {{ submission.grade }}
+                            {% else %}
+                                Not graded
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if submission.grade != None %}
+                                <a href="{% url 'instructor_grade_submission' submission.pk %}">Edit Grade</a>
+                            {% else %}
+                                <a href="{% url 'instructor_grade_submission' submission.pk %}">Grade</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No submissions yet.</p>
+    {% endif %}
+
+</body>
+</html>

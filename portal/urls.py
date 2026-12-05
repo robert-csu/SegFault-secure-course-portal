@@ -13,5 +13,9 @@ urlpatterns = [
     path("submissions/<int:pk>/delete/", views.submission_delete, name="submission_delete"),
     path("login/", LoginView.as_view(template_name="portal/login.html", authentication_form=CustomAuthenticationForm), name="login"),
     path("logout/", LogoutView.as_view(), name="logout"),
-]
 
+    # Instructor pages
+    path("instructor/", views.instructor_dashboard, name="instructor_dashboard"),
+    path("instructor/submissions/<int:pk>/grade/", views.instructor_grade_submission, name="instructor_grade_submission"),
+    path("instructor/assignments/create/", views.instructor_create_assignment, name="instructor_create_assignment"),
+]
