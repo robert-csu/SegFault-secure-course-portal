@@ -18,4 +18,6 @@ urlpatterns = [
     path("instructor/", views.instructor_dashboard, name="instructor_dashboard"),
     path("instructor/submissions/<int:pk>/grade/", views.instructor_grade_submission, name="instructor_grade_submission"),
     path("instructor/assignments/create/", views.instructor_create_assignment, name="instructor_create_assignment"),
+    path("instructor/students/", views.instructor_manage_students, name="instructor_manage_students"),
+    path("instructor/students/<int:user_id>/toggle/", views.instructor_toggle_student, name="instructor_toggle_student"),
 ]

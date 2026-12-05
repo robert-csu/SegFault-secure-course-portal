@@ -1,5 +1,6 @@
 from sqlite3.dbapi2 import IntegrityError
 from functools import wraps
+from django.contrib.auth import get_user_model
 
 from django.contrib.auth.decorators import login_required, login_not_required
 from django.core.exceptions import PermissionDenied
@@ -130,3 +131,32 @@ def instructor_create_assignment(request):
         "portal/instructor_create_assignment.html",
         {"form": form}
     )
+
+@instructor_required
+def instructor_manage_students(request):
+    User = get_user_model()
+
+    students = User.objects.filter(
+        groups__name="User"
+    ).distinct().order_by("username")
+
+    return render(
+        request,
+        "portal/instructor_manage_students.html",
+        {"students": students}
+    )
+
+@instructor_required
+@require_POST
+def instructor_toggle_student(request, user_id):
+    User = get_user_model()
+
+    student = get_object_or_404(
+        User.objects.filter(groups__name="User").distinct(),
+        pk=user_id
+    )
+
+    student.is_active = not student.is_active
+    student.save(update_fields=["is_active"])
+
+    return redirect("instructor_manage_students")
