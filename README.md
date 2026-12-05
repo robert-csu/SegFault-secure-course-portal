@@ -26,6 +26,7 @@ source venv/bin/activate
 pip install -r requirements.txt
 python manage.py migrate
 python manage.py seed_users
+python manage.py collectstatic --noinput
 python manage.py runserver 8000
 ```
 
@@ -36,6 +37,7 @@ python -m venv venv
 pip install -r requirements.txt
 python manage.py migrate
 python manage.py seed_users
+python manage.py collectstatic --noinput
 python manage.py runserver 8000
 ```
 In Command Prompt use `venv\Scripts\activate.bat`
@@ -59,5 +61,7 @@ python manage.py test portal
 ```
 
 ## Notes
+- Security headers (CSP, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`) are set in `config/settings.py`. The CSP only allows files from the site itself, so put CSS and JavaScript in static files, never inline `<style>`/`<script>` or `style=""` attributes.
+- Static files are served by WhiteNoise because DEBUG is off. Re-run `python manage.py collectstatic --noinput` after changing any static file (Docker does it on build).
 - `SESSION_COOKIE_SECURE` is off because the app runs on plain HTTP at localhost. Turning it on without HTTPS would stop login from working. It should be turned on if the app is ever served over HTTPS.
 - The database is SQLite, so lockout counting is safe from lost updates but not row-locked. If many login attempts are sent at the exact same moment, a few extra guesses can get through before the lock is saved. Once the lock is set, every later attempt is blocked for the full 15 minutes.

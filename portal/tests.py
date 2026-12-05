@@ -1,4 +1,5 @@
 from datetime import timedelta
+from pathlib import Path
 import time_machine
 from django.test import Client, TestCase
 from django.contrib.auth import get_user_model
@@ -353,3 +354,68 @@ class StudentAccessTests(TestCase):
         self.s2.refresh_from_db()
         self.assertIsNone(self.s2.grade)
 
+
+
+class SecurityHeaderTests(TestCase):
+    """Issue #5: every response carries the security headers."""
+
+    def setUp(self):
+        self.response = self.client.get(reverse("login"))
+
+    def test_csp_header_present(self):
+        csp = self.response["Content-Security-Policy"]
+        self.assertIn("default-src 'self'", csp)
+        self.assertIn("object-src 'none'", csp)
+        self.assertIn("frame-ancestors 'none'", csp)
+
+    def test_csp_does_not_allow_inline_scripts(self):
+        self.assertNotIn("unsafe-inline", self.response["Content-Security-Policy"])
+        self.assertNotIn("unsafe-eval", self.response["Content-Security-Policy"])
+
+    def test_x_frame_options_deny(self):
+        self.assertEqual(self.response["X-Frame-Options"], "DENY")
+
+    def test_nosniff(self):
+        self.assertEqual(self.response["X-Content-Type-Options"], "nosniff")
+
+    def test_referrer_policy(self):
+        self.assertEqual(self.response["Referrer-Policy"], "same-origin")
+
+    def test_headers_on_public_home_page_too(self):
+        response = self.client.get(reverse("home"))
+        self.assertIn("Content-Security-Policy", response)
+        self.assertEqual(response["X-Frame-Options"], "DENY")
+
+
+class TemplateSafetyTests(TestCase):
+    """Issue #5: no form without a CSRF token, no |safe, no csrf_exempt or mark_safe."""
+
+    PORTAL_DIR = Path(__file__).resolve().parent
+
+    def _files(self, pattern):
+        return [p for p in self.PORTAL_DIR.rglob(pattern) if "migrations" not in p.parts]
+
+    def test_every_post_form_has_csrf_token(self):
+        import re
+        for path in self._files("*.html"):
+            text = path.read_text()
+            forms = re.findall(r"<form\b[^>]*>.*?</form>", text, re.S | re.I)
+            for form in forms:
+                if re.search(r'method\s*=\s*["\']?post', form, re.I):
+                    self.assertIn("{% csrf_token %}", form, f"form without csrf_token in {path.name}")
+
+    def test_no_safe_filter_in_templates(self):
+        import re
+        for path in self._files("*.html"):
+            code = re.sub(r"\{#.*?#\}", "", path.read_text())  # ignore template comments
+            self.assertNotRegex(code, r"\|\s*safe\b", f"|safe used in {path.name}")
+            self.assertNotIn("{% autoescape off", code, f"autoescape off in {path.name}")
+
+    def test_no_csrf_exempt_or_mark_safe_in_code(self):
+        this_file = Path(__file__).resolve()
+        for path in self._files("*.py"):
+            if path == this_file:
+                continue
+            text = path.read_text()
+            self.assertNotIn("csrf_exempt", text, f"csrf_exempt used in {path.name}")
+            self.assertNotIn("mark_safe", text, f"mark_safe used in {path.name}")

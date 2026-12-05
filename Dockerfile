@@ -12,6 +12,10 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
+# Gather static files (CSS etc.) into STATIC_ROOT for WhiteNoise to serve.
+# A throwaway key is passed so no real secret key gets baked into the image.
+RUN DJANGO_SECRET_KEY=collectstatic-only python manage.py collectstatic --noinput
+
 # Run as a non-root user
 # The data folder is created here and owned by that user so the database and secrete key can be written to it
 RUN useradd --create-home appuser && mkdir -p /app/data && chown -R appuser:appuser /app/data
