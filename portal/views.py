@@ -2,6 +2,7 @@ from sqlite3.dbapi2 import IntegrityError
 
 from django.contrib.auth.views import login_required
 from django.shortcuts import get_object_or_404, render, redirect
+from django.views.decorators.http import require_POST
 from django import *
 from .access import get_own_submission, own_submissions, _require_student
 from .forms import SubmissionForm
@@ -56,8 +57,9 @@ def submission_edit(request, pk):
 	return render(request, "portal/submission_edit.html", {"form": form, "sub": sub})
 
 @login_required
+@require_POST
 def submission_delete(request, pk):
-	get_own_submission(request, pk)
+	get_own_submission(request, pk).delete()
 	return redirect("dashboard")
 
 @login_required

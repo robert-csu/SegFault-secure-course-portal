@@ -8,7 +8,7 @@ def _require_student(user):
 		raise PermissionDenied
 
 def get_own_submission(request, submission_id):
-	_require_student(request.student)
+	_require_student(request.user)
 	return get_object_or_404(Submission, pk=submission_id, student=request.user)
 
 def own_submissions(request):
