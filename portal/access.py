@@ -12,5 +12,5 @@ def get_own_submission(request, submission_id):
 	return get_object_or_404(Submission, pk=submission_id, student=request.user)
 
 def own_submissions(request):
-	_require_student(request.student)
+	_require_student(request.user)
 	return Submission.objects.filter(student=request.user).select_related("assignment")
