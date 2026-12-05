@@ -1,4 +1,4 @@
-from sqlite3.dbapi2 import IntegrityError
+from django.db import IntegrityError
 from functools import wraps
 from django.contrib.auth import get_user_model
 
@@ -37,7 +37,7 @@ def submit(request, assignment_id):
 
 	form = SubmissionForm(request.POST or None)
 	if request.method == "POST" and form.is_valid():
-		sub = form.save(commit=false)
+		sub = form.save(commit=False)
 		sub.student = request.user
 		sub.assignment = assignment
 		try:
