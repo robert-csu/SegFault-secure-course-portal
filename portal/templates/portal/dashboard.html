@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Submissions</title>
+</head>
+<body>
+  <h1>My Submissions</h1>
+  <p>Logged in as {{ user.username }}. <a href="{% url 'assignment_list' %}">View assignments</a> | <a href="{% url 'home' %}">Home</a></p>
+  {% if subs %}
+    <table>
+      <thead>
+        <tr><th>Assignment</th><th>Submitted</th><th>Grade</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for sub in subs %}
+          <tr>
+            <td>{{ sub.assignment.title }}</td>
+            <td>{{ sub.submission_time }}</td>
+            <td>{{ sub.grade|default_if_none:"Not graded" }}</td>
+            <td><a href="{% url 'submission_detail' sub.pk %}">View</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>You haven't submitted anything yet.</p>
+  {% endif %}
+  <form method="post" action="{% url 'logout' %}">
+    {% csrf_token %}
+    <button type="submit">Log Out</button>
+  </form>
+</body>
+</html>

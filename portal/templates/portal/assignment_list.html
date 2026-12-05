@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Assignments</title>
+</head>
+<body>
+  <h1>Assignments</h1>
+  <p><a href="{% url 'dashboard' %}">My submissions</a> | <a href="{% url 'home' %}">Home</a></p>
+  {% if rows %}
+    <table>
+      <thead>
+        <tr><th>Title</th><th>Due</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        {% for assignment, sub in rows %}
+          <tr>
+            <td>{{ assignment.title }}</td>
+            <td>{{ assignment.due_date }}</td>
+            <td>
+              {% if sub %}
+                <a href="{% url 'submission_detail' sub.pk %}">View my submission</a>
+              {% else %}
+                <a href="{% url 'submit' assignment.pk %}">Submit</a>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>No assignments yet.</p>
+  {% endif %}
+</body>
+</html>
