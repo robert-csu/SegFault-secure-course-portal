@@ -1,6 +1,7 @@
 from sqlite3.dbapi2 import IntegrityError
 
 from django.contrib.auth.views import login_required
+from django.contrib.auth.decorators import login_not_required
 from django.shortcuts import get_object_or_404, render, redirect
 from django.views.decorators.http import require_POST
 from django import *
@@ -8,6 +9,7 @@ from .access import get_own_submission, own_submissions, _require_student
 from .forms import SubmissionForm
 from .models import Assignment
 
+@login_not_required
 def home(request):
     """Public landing page. Placeholder until Task 2 adds login."""
     return render(request, "portal/home.html")
