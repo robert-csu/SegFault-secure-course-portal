@@ -3,7 +3,7 @@ from django import forms
 from django.contrib.auth.forms import AuthenticationForm
 from django.db import transaction
 from django.utils import timezone
-from .models import LoginAttempt
+from .models import LoginAttempt, Submission
 
 
 class CustomAuthenticationForm(AuthenticationForm):
@@ -31,3 +31,18 @@ class CustomAuthenticationForm(AuthenticationForm):
             return cleaned_data
 
         return super().clean()
+
+class SubmissionForm(forms.ModelForm):
+  class Meta:
+		model = Submission
+		fields = ["text"]
+		widgets = {"text": forms.Textarea(attrs={"maxlength": 1000})}
+
+	def clean_text(self):
+		text = self.cleaned_data["text"].strip()
+		if not text:
+			raise forms.ValidationError("Submission can't be empty")
+		if len(text) > 1000:
+			raise forms.ValidationError("Submission is too long")
+
+		return text
