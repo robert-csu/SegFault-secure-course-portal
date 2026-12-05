@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Manage Students</title>
+</head>
+<body>
+    <h1>Manage Student Accounts</h1>
+
+    {% if students %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Account Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in students %}
+                    <tr>
+                        <td>{{ student.username }}</td>
+                        <td>
+                            {% if student.is_active %}
+                                Active
+                            {% else %}
+                                Locked
+                            {% endif %}
+                        </td>
+                        <td>
+                            <form method="post" action="{% url 'instructor_toggle_student' student.id %}">
+                                {% csrf_token %}
+                                {% if student.is_active %}
+                                    <button type="submit">Lock Account</button>
+                                {% else %}
+                                    <button type="submit">Unlock Account</button>
+                                {% endif %}
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No student accounts found.</p>
+    {% endif %}
+
+    <p>
+        <a href="{% url 'instructor_dashboard' %}">
+            Back to Instructor Dashboard
+        </a>
+    </p>
+</body>
+</html>

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Create Assignment</title>
+</head>
+<body>
+    <h1>Create New Assignment</h1>
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+
+        <button type="submit">Create Assignment</button>
+    </form>
+
+    <p>
+        <a href="{% url 'instructor_dashboard' %}">
+            Back to Instructor Dashboard
+        </a>
+    </p>
+</body>
+</html>

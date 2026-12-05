@@ -1,13 +1,16 @@
 from sqlite3.dbapi2 import IntegrityError
+from functools import wraps
+from django.contrib.auth import get_user_model
 
-from django.contrib.auth.views import login_required
-from django.contrib.auth.decorators import login_not_required
+from django.contrib.auth.decorators import login_required, login_not_required
+from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404, render, redirect
 from django.views.decorators.http import require_POST
 from django import *
 from .access import get_own_submission, own_submissions, _require_student
 from .forms import SubmissionForm
-from .models import Assignment
+from .models import Assignment, Submission
+from .instructor_forms import GradeSubmissionForm, AssignmentForm
 
 @login_not_required
 def home(request):
@@ -68,3 +71,92 @@ def submission_delete(request, pk):
 def dashboard(request):
 	return redirect(request, "portal/submission_edit.html",
 		{"subs": own_submissions(request).order_by("-submission_time")})
+
+# Instructor Pages
+
+def instructor_required(view_func):
+    @login_required
+    @wraps(view_func)
+    def _wrapped_view(request, *args, **kwargs):
+        if not request.user.groups.filter(name="Admin").exists():
+            raise PermissionDenied
+
+        return view_func(request, *args, **kwargs)
+
+    return _wrapped_view
+
+
+@instructor_required
+def instructor_dashboard(request):
+    submissions = Submission.objects.select_related(
+        "student", "assignment"
+    ).all()
+
+    return render(
+        request,
+        "portal/instructor_dashboard.html",
+        {"submissions": submissions}
+    )
+
+
+@instructor_required
+def instructor_grade_submission(request, pk):
+    submission = get_object_or_404(
+        Submission.objects.select_related("student", "assignment"),
+        pk=pk
+    )
+
+    form = GradeSubmissionForm(request.POST or None, instance=submission)
+
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        return redirect("instructor_dashboard")
+
+    return render(
+        request,
+        "portal/instructor_grade_submission.html",
+        {"form": form, "submission": submission}
+    )
+
+@instructor_required
+def instructor_create_assignment(request):
+    form = AssignmentForm(request.POST or None)
+
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        return redirect("instructor_dashboard")
+
+    return render(
+        request,
+        "portal/instructor_create_assignment.html",
+        {"form": form}
+    )
+
+@instructor_required
+def instructor_manage_students(request):
+    User = get_user_model()
+
+    students = User.objects.filter(
+        groups__name="User"
+    ).distinct().order_by("username")
+
+    return render(
+        request,
+        "portal/instructor_manage_students.html",
+        {"students": students}
+    )
+
+@instructor_required
+@require_POST
+def instructor_toggle_student(request, user_id):
+    User = get_user_model()
+
+    student = get_object_or_404(
+        User.objects.filter(groups__name="User").distinct(),
+        pk=user_id
+    )
+
+    student.is_active = not student.is_active
+    student.save(update_fields=["is_active"])
+
+    return redirect("instructor_manage_students")

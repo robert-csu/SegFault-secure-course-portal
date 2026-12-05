@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Grade Submission</title>
+</head>
+<body>
+    <h1>Grade Submission</h1>
+
+    <h2>{{ submission.assignment.title }}</h2>
+    <p><strong>Student:</strong> {{ submission.student.username }}</p>
+    <p><strong>Submitted:</strong> {{ submission.submission_time }}</p>
+
+    <h3>Student Response</h3>
+    <p>{{ submission.text|linebreaks }}</p>
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Save Grade</button>
+    </form>
+
+    <p><a href="{% url 'instructor_dashboard' %}">Back to Instructor Dashboard</a></p>
+</body>
+</html>
