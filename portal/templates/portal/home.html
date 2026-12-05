@@ -9,12 +9,22 @@
   <h1>Course Portal</h1>
   {% if user.is_authenticated %}
     <p>Welcome, {{ user.username }}!</p>
+    <ul>
+      {% if is_instructor %}
+        <li><a href="{% url 'instructor_dashboard' %}">Instructor dashboard</a></li>
+        <li><a href="{% url 'instructor_create_assignment' %}">Create an assignment</a></li>
+        <li><a href="{% url 'instructor_manage_students' %}">Manage student accounts</a></li>
+      {% else %}
+        <li><a href="{% url 'assignment_list' %}">Assignments</a></li>
+        <li><a href="{% url 'dashboard' %}">My submissions</a></li>
+      {% endif %}
+    </ul>
     <form method="post" action="{% url 'logout' %}">
       {% csrf_token %}
       <button type="submit">Log Out</button>
     </form>
   {% else %}
-    <p>Setup is working. Login and course pages are coming soon.</p>
+    <p>Log in to see your assignments and grades.</p>
     <a href="{% url 'login' %}">Log In</a>
   {% endif %}
 </body>

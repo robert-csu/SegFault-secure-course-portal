@@ -6,7 +6,6 @@ from django.contrib.auth.decorators import login_required, login_not_required
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404, render, redirect
 from django.views.decorators.http import require_POST
-from django import *
 from .access import get_own_submission, own_submissions, _require_student
 from .forms import SubmissionForm
 from .models import Assignment, Submission
@@ -14,8 +13,9 @@ from .instructor_forms import GradeSubmissionForm, AssignmentForm
 
 @login_not_required
 def home(request):
-    """Public landing page. Placeholder until Task 2 adds login."""
-    return render(request, "portal/home.html")
+    """Public landing page. Shows role-based links once logged in."""
+    is_instructor = request.user.is_authenticated and request.user.groups.filter(name="Admin").exists()
+    return render(request, "portal/home.html", {"is_instructor": is_instructor})
 
 @login_required
 def assignment_list(request):
@@ -50,7 +50,7 @@ def submit(request, assignment_id):
 @login_required
 def submission_detail(request, pk):
 	sub = get_own_submission(request, pk)
-	return render(request, "portal/submit.html", {"sub": sub})
+	return render(request, "portal/submission_detail.html", {"sub": sub})
 
 @login_required
 def submission_edit(request, pk):
@@ -69,7 +69,7 @@ def submission_delete(request, pk):
 
 @login_required
 def dashboard(request):
-	return redirect(request, "portal/submission_edit.html",
+	return render(request, "portal/dashboard.html",
 		{"subs": own_submissions(request).order_by("-submission_time")})
 
 # Instructor Pages

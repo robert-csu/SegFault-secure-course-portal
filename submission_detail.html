@@ -1,6 +1,0 @@
-<p>{{ sub.text|linebreaksbr }}</p>   {# auto-escaped, never use |safe #}
-<p>Grade: {{ sub.grade|default:"Not graded yet" }}</p>
-<form method="post" action="{% url 'submission_delete' sub.pk %}">
-  {% csrf_token %}
-  <button type="submit">Delete</button>
-</form>

@@ -49,6 +49,18 @@ In Command Prompt use `venv\Scripts\activate.bat`
 | user1    | `password1`     | Student | User  |
 | user2    | `password2`     | Student | User  |
 
+`seed_users` also creates one sample assignment, so a student can submit right away.
+
+## Pages
+- Anyone: home page (`/`) and log in (`/login/`)
+- Students: assignments (`/assignments/`) and my submissions (`/dashboard/`), where they can view, edit and delete only their own work
+- Instructor (admin): instructor dashboard (`/instructor/`) to grade submissions, create assignments and lock or unlock student accounts
+
+After logging in, the home page shows the links for your role.
+
+## Specification
+The specification document (team, QAS and security requirements) is in [`docs/SegFault-MP2.1-Specification.pdf`](docs/SegFault-MP2.1-Specification.pdf).
+
 ## Running the tests
 With Docker (while the app is running):
 ```commandline

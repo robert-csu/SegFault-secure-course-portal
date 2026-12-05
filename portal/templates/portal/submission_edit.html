@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Edit: {{ sub.assignment.title }}</title>
+</head>
+<body>
+  <h1>Edit: {{ sub.assignment.title }}</h1>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Save</button>
+  </form>
+  <p><a href="{% url 'submission_detail' sub.pk %}">Cancel</a></p>
+</body>
+</html>

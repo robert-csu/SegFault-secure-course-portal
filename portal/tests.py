@@ -679,3 +679,61 @@ class TemplateSafetyTests(TestCase):
             text = path.read_text()
             self.assertNotIn("csrf_exempt", text, f"csrf_exempt used in {path.name}")
             self.assertNotIn("mark_safe", text, f"mark_safe used in {path.name}")
+
+
+class StudentPagesTests(PortalUsersMixin, TestCase):
+    """Issue #7: a student can use every student page on their own work."""
+
+    def setUp(self):
+        self.client.force_login(self.user1)
+
+    def test_student_pages_load(self):
+        for name in ["home", "dashboard", "assignment_list"]:
+            with self.subTest(page=name):
+                self.assertEqual(self.client.get(reverse(name)).status_code, 200)
+        self.assertEqual(self.client.get(reverse("submit", args=[self.assignment.pk])).status_code, 200)
+
+    def test_submit_view_edit_delete_own_work(self):
+        response = self.client.post(reverse("submit", args=[self.assignment.pk]), {"text": "my answer"})
+        sub = Submission.objects.get(student=self.user1, assignment=self.assignment)
+        self.assertRedirects(response, reverse("submission_detail", args=[sub.pk]))
+
+        detail = self.client.get(reverse("submission_detail", args=[sub.pk]))
+        self.assertContains(detail, "my answer")
+        self.assertContains(detail, "Not graded yet")
+        self.assertEqual(self.client.get(reverse("submission_edit", args=[sub.pk])).status_code, 200)
+
+        self.client.post(reverse("submission_edit", args=[sub.pk]), {"text": "better answer"})
+        sub.refresh_from_db()
+        self.assertEqual(sub.text, "better answer")
+        self.assertContains(self.client.get(reverse("dashboard")), "A1")
+
+        response = self.client.post(reverse("submission_delete", args=[sub.pk]))
+        self.assertRedirects(response, reverse("dashboard"))
+        self.assertFalse(Submission.objects.filter(pk=sub.pk).exists())
+
+    def test_dashboard_lists_only_own_work(self):
+        Submission.objects.create(assignment=self.other_assignment, student=self.user1, text="mine")
+        response = self.client.get(reverse("dashboard"))
+        self.assertContains(response, "A2")
+        self.assertNotContains(response, "A1")  # user2's submission is for A1
+
+    def test_home_links_match_role(self):
+        response = self.client.get(reverse("home"))
+        self.assertContains(response, reverse("assignment_list"))
+        self.assertNotContains(response, reverse("instructor_dashboard"))
+        self.client.force_login(self.instructor)
+        response = self.client.get(reverse("home"))
+        self.assertContains(response, reverse("instructor_dashboard"))
+        self.assertNotContains(response, f'href="{reverse("assignment_list")}"')
+
+
+class SeedCommandTests(TestCase):
+    def test_seed_creates_accounts_and_one_assignment(self):
+        from django.core.management import call_command
+        from io import StringIO
+        call_command("seed_users", stdout=StringIO())
+        call_command("seed_users", stdout=StringIO())  # safe to run twice
+        self.assertEqual(Assignment.objects.count(), 1)
+        self.assertTrue(User.objects.get(username="admin").groups.filter(name="Admin").exists())
+        self.assertTrue(User.objects.get(username="user1").check_password("password1"))
